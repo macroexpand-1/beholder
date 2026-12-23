@@ -9,7 +9,3 @@ Nothing here cites the private parts of `docs/`.
 Decision records may point at these pages; these pages state the facts themselves rather than pointing back.
 
 Other material written here about how the system works (guides, explainers, walkthroughs) is not reference and is not committed; it stays in private notes.
-
-| File | Shows |
-|---|---|
-| [`usage.md`](usage.md) | The two commands, every request field and default, the responses and exit codes, how the solver decides, the Lisp API, tests and scripts |

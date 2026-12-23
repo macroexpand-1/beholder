@@ -1,4 +1,5 @@
 ;;;; solve.lisp: find colors for you.
+;;;; Forked from dotfiles color/solve-palette.lisp at 20e814a
 ;;;;
 ;;;; You describe each color you want as a slot ("a blue, at least this much
 ;;;; contrast") and say how far apart the colors should look. SOLVE tries a

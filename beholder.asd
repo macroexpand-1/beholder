@@ -14,21 +14,4 @@ colorful set that meets your targets. No dependencies."
                              (:file "solve")
                              (:file "json")
                              (:file "main"))))
-  :in-order-to ((test-op (test-op "beholder/tests"))))
-
-(defsystem "beholder/tests"
-  :description "Tests for beholder. Run them with (asdf:test-system \"beholder\")."
-  :depends-on ("beholder" "fiveam")
-  :serial t
-  :components ((:module "test"
-                :components ((:file "package")
-                             (:file "color")
-                             (:file "assess")
-                             (:file "solve")
-                             (:file "json"))))
-  :perform (test-op (o c)
-                    (declare (ignore o c))
-                    (unless (uiop:symbol-call :fiveam :run!
-                                              (uiop:find-symbol* :beholder-tests
-                                                                 :beholder-tests))
-                      (error "beholder tests failed"))))
+  :in-order-to ((test-op (test-op "beholder-tests"))))

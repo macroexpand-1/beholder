@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run; runs on main finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    # The build runs on Arch, not the runner's own OS.
+    container: archlinux:base
+    timeout-minutes: 30
+    env:
+      # The sha256 was taken from the release tarball on 2026-12-03.
+      SBCL_VERSION: 2.6.11
+      SBCL_SHA256: acce0d9dc21925a43668ff127d7cd322cde14ffb359b87144569805185a68dae
+    steps:
+      # git before checkout, otherwise checkout falls back to the REST API and leaves no .git.
+      - name: Install packages
+        run: pacman -Syu --noconfirm git curl bzip2 tar
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install SBCL
+        run: |
+          curl -fsSL -o sbcl.tar.bz2 \
+            "https://downloads.sourceforge.net/project/sbcl/sbcl/$SBCL_VERSION/sbcl-$SBCL_VERSION-x86-64-linux-binary.tar.bz2"
+          echo "$SBCL_SHA256  sbcl.tar.bz2" | sha256sum -c -
+          tar -xjf sbcl.tar.bz2 -C /tmp
+          (cd "/tmp/sbcl-$SBCL_VERSION-x86-64-linux" && sh install.sh)
+          rm sbcl.tar.bz2
+          sbcl --version
+
+      # FiveAM and its dependencies, as Quicklisp release tarballs checked against
+      # their sha256. ASDF finds anything under ~/common-lisp/ with no configuration.
+      - name: Fetch FiveAM
+        run: |
+          mkdir -p ~/common-lisp
+          cd ~/common-lisp
+          base=https://beta.quicklisp.org/archive
+          curl -fsSLO $base/alexandria/2024-10-12/alexandria-20241012-git.tgz
+          curl -fsSLO $base/asdf-flv/2023-10-21/asdf-flv-version-2.2.tgz
+          curl -fsSLO $base/fiveam/2024-10-12/fiveam-20241012-git.tgz
+          curl -fsSLO $base/trivial-backtrace/2023-02-14/trivial-backtrace-20230214-git.tgz
+          sha256sum -c <<'EOF'
+          dcdfc5bac229a952358dfe661f0860e8a02480e406d0d95dee4300cdc3d45b31  alexandria-20241012-git.tgz
+          63f3aeaf7a93e9c590e674430dbd80dca387c8a18280bef74d58fcb83551a203  asdf-flv-version-2.2.tgz
+          860dd99e52fe83bd4a286f9b85b53981969bf641c1da96b64a895bea4137ab61  fiveam-20241012-git.tgz
+          e34a3355ca15c2e0ed84160046c2b16680a7e8b164d67d5a049656786af6c84f  trivial-backtrace-20230214-git.tgz
+          EOF
+          for archive in *.tgz; do tar -xzf "$archive"; done
+
+      # Unpinned on purpose, so every run builds with the current strict-build.
+      - name: Fetch strict-build
+        run: git clone --depth 1 https://github.com/macroexpand-1/strict-build ~/common-lisp/strict-build
+
+      # The pre-push hook runs the same file, so the list of checks lives there.
+      - name: Checks
+        run: sbcl --non-interactive --load test/check.lisp

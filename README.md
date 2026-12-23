@@ -40,7 +40,7 @@ A pre-commit hook needs nothing but the exit code.
 
 `bin/beholder solve` takes slots (a hue band and a contrast floor for each color you want) and targets, and returns the palette it found.
 
-Everything else (every request field and its default, the responses, exit codes, how the solver decides, the Lisp API, the tests) is in [the usage reference](docs/reference/internal/usage.md).
+Everything else (every request field and its default, the responses, exit codes, how the solver decides, the Lisp API, the tests) is in [the manual](manual/usage.md).
 [`examples/`](examples/) has a light and a dark theme as the requests that produced them, with the reasoning behind each choice.
 
 ## The Write-Up
@@ -56,8 +56,17 @@ It renders when opened straight from the file system.
 (asdf:test-system "beholder")
 ```
 
-fiveam comes from Quicklisp and is only needed for the tests.
+fiveam comes from Quicklisp and [strict-build](https://github.com/macroexpand-1/strict-build) from GitHub, and only the tests need them.
+The tests live in `beholder-tests.asd`, so `beholder.asd` still needs nothing but SBCL.
 If you're not a Lisp person, this is the default.
+
+Every check CI runs, each in a fresh SBCL:
+
+```sh
+sbcl --non-interactive --load test/check.lisp
+```
+
+`git config core.hooksPath .githooks` once per clone makes the pre-push hook run the same file.
 
 ## Gotcha!
 

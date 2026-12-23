@@ -202,7 +202,8 @@ Load the system with ASDF and call the functions directly; they take values and 
 
 ## Tests
 
-The tests use [fiveam](https://github.com/lispci/fiveam), from Quicklisp; nothing else does.
+The tests use [fiveam](https://github.com/lispci/fiveam), from Quicklisp, and [strict-build](https://github.com/macroexpand-1/strict-build), from GitHub; nothing else does.
+They live in `beholder-tests.asd`, which also compiles `src/` a second time under strict-build, so a warning in beholder's own code fails them.
 
 ```lisp
 (ql:quickload "fiveam")
