@@ -1,4 +1,5 @@
 ;;;; color.lisp: the color math everything else builds on.
+;;;; Forked from dotfiles color/colorlib.lisp at 743d4dd
 ;;;;
 ;;;; A color here is a small value you make from a hex string or from HSL.
 ;;;; Inside, it keeps its red, green and blue as linear light, because that's
